@@ -113,3 +113,4 @@ exports.incrementViews = async (req, res) => {
     res.status(500).json({ message: 'Error incrementing views', error: error.message });
   }
 };
+
