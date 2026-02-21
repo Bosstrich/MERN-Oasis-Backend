@@ -114,3 +114,43 @@ exports.incrementViews = async (req, res) => {
   }
 };
 
+// Add a comment to a blog (requires auth)
+exports.addComment = async (req, res) => {
+  try {
+    console.log("cookies:", req.cookies);
+    console.log("user:", req.user);
+    console.log("body:", req.body); 
+    const { id } = req.params;       // blog id
+    const { text } = req.body;
+
+    if (!text || !text.trim()) {
+      return res.status(400).json({ message: "Comment text is required" });
+    }
+
+    const blog = await Blog.findById(id);
+    if (!blog) {
+      return res.status(404).json({ message: "Blog not found" });
+    }
+
+    // req.user is set by requireAuth middleware (from JWT cookie)
+    const comment = {
+      userId: req.user.userId,
+      userName: req.user.name,
+      userPicture: req.user.picture,
+      text: text.trim(),
+      createdAt: new Date(),
+    };
+    if (!Array.isArray(blog.comments)) blog.comments = [];
+    blog.comments.push(comment);
+    await blog.save();
+
+    // Return the newly added comment (or whole blog if you prefer)
+    return res.status(201).json(blog);
+
+  } catch (error) {
+    console.error("addComment error:", error);
+
+    return res.status(500).json({ message: "Error adding comment dasd", error: error.message });
+  }
+};
+
